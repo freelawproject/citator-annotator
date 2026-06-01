@@ -35,6 +35,7 @@
       <span class="dropdown-menu" role="menu">
         <a href="haiku_kimi.html" role="menuitem">Haiku + Kimi (2-stage)</a>
         <a href="sonnet.html" role="menuitem">Sonnet (1-stage)</a>
+        <a href="prompts.html" role="menuitem">Prompts</a>
       </span>
     </span>
     <a href="whats_next.html">What’s next</a>
