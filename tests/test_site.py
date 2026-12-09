@@ -322,7 +322,7 @@ def test_opinion_has_no_links_out(
     assert hrefs and all(href.startswith("#op-") for href in hrefs)
     for link in ("#opLink a", "#mLink a"):
         expect(page.locator(link)).to_have_attribute(
-            "href", re.compile("^https://www.courtlistener.com/opinion/")
+            "href", re.compile(r"^https://www\.courtlistener\.com/opinion/")
         )
     # the second case has no CourtListener details, so it gets no link
     page.click("#caseNext")

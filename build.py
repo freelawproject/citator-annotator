@@ -332,6 +332,38 @@ def build_case(spec: CaseSpec, source: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------- the site
 
 
+class ScriptCollector(HTMLParser):
+    """Collects the text of each <script> element of a page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.scripts: list[str] = []
+        self.inside = False
+
+    def handle_starttag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        if tag == "script":
+            self.inside = True
+            self.scripts.append("")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self.inside = False
+
+    def handle_data(self, data: str) -> None:
+        if self.inside:
+            self.scripts[-1] += data
+
+
+def inline_scripts(page: str) -> list[str]:
+    """The page's inline scripts, exactly as the browser will hash them."""
+    collector = ScriptCollector()
+    collector.feed(page)
+    collector.close()
+    return collector.scripts
+
+
 def with_csp(page: str) -> str:
     """Fill in the page's Content-Security-Policy: only its own inline
     script may run, and nothing may be loaded from or sent to another site.
@@ -339,10 +371,10 @@ def with_csp(page: str) -> str:
     hashes = [
         "'sha256-"
         + base64.b64encode(
-            hashlib.sha256(match.group(1).encode("utf-8")).digest()
+            hashlib.sha256(script.encode("utf-8")).digest()
         ).decode("ascii")
         + "'"
-        for match in re.finditer(r"<script>(.*?)</script>", page, re.S)
+        for script in inline_scripts(page)
     ]
     policy = "; ".join(
         [
