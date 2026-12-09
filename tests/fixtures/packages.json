@@ -1,0 +1,12 @@
+{
+  "title": "Citator annotator",
+  "packages": [
+    {
+      "package_id": "test-pack",
+      "cases": [
+        {"opinion_id": 725046, "target_cited_id": 436234},
+        {"opinion_id": 725046, "target_cited_id": 535689}
+      ]
+    }
+  ]
+}

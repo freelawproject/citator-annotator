@@ -31,3 +31,9 @@
 *.pdf binary
 *.xls binary
 *.wpd binary
+
+# Test fixtures are hashed byte for byte; never rewrite their line endings
+tests/fixtures/** -text
+
+# Font licences are kept exactly as their projects publish them
+fonts/LICENSE-* -text

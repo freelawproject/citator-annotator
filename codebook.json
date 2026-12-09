@@ -1,0 +1,143 @@
+{
+ "Cited by": {
+  "definition": "The citing opinion cites, references, discusses, interprets, clarifies or explains the cited case without any negative sentiment towards it. Following or relying on the case is also \"Cited by\": there are no separate positive labels.",
+  "is": {
+   "text": "A plaintiff must show actual reliance. *Smith*, 500 F.3d at 12.",
+   "why": "The opinion relies on *Smith* for a rule and says nothing against it."
+  },
+  "not": {
+   "text": "*Smith* does not help the plaintiff. That case involved a written contract; the agreement here was oral.",
+   "why": "The opinion sets *Smith* aside because the facts differ.",
+   "instead": "Distinguished by"
+  }
+ },
+ "Distinguished by": {
+  "definition": "A difference in facts, procedural posture or law between the two cases leads the citing court to reach a different result from the cited case. Also use this when the court declines to extend the cited case to a new situation.",
+  "is": {
+   "text": "*Smith* involved the warrantless search of a home. Here the officers searched a car, so *Smith* does not control.",
+   "why": "The court reaches a different result because the facts differ. It does not say *Smith* was wrong."
+  },
+  "not": {
+   "text": "*Smith* overlooked the text of the statute, and we are not persuaded by its reasoning. We need not resolve the point, because the claim fails on other grounds.",
+   "why": "The court finds fault with the reasoning of *Smith* itself, not a difference between the cases. It is criticized and not disapproved because the court decides the case on other grounds and reaches no holding contrary to *Smith*.",
+   "instead": "Criticized by"
+  }
+ },
+ "Criticized by": {
+  "definition": "The citing court expressly or implicitly disapproves of or criticizes the reasoning of all or part of the cited case, but does not reach a contrary holding, or voices the criticism only in dicta.",
+  "is": {
+   "text": "We doubt the reasoning of *Smith*, which never addressed the statute's text. But we need not decide the question today, because the claim is untimely in any event.",
+   "why": "The court criticizes the reasoning but decides the case on another ground, so there is no contrary holding."
+  },
+  "not": {
+   "text": "We doubt the reasoning of *Smith*, which never addressed the statute's text. We decide the question today, and hold, contrary to *Smith*, that the statute requires written notice.",
+   "why": "The criticism is the same, but here the court goes on to reach a holding contrary to *Smith*.",
+   "instead": "Disapproved by"
+  }
+ },
+ "Declined to follow by": {
+  "definition": "The citing court chooses not to apply the reasoning or ruling of the cited case, and none of the more specific labels fits.",
+  "is": {
+   "text": "The Ninth Circuit reached the opposite conclusion in *Smith*. We decline to follow that decision.",
+   "why": "The court simply does not apply *Smith*. It gives no criticism of its reasoning, does not distinguish it, and does not narrow it."
+  },
+  "not": {
+   "text": "*Smith* should be confined to disputes over commercial leases, and we will not apply it beyond them.",
+   "why": "The court narrows the reach of *Smith*, which is a more specific treatment.",
+   "instead": "Limited by"
+  }
+ },
+ "Questioned by": {
+  "definition": "The citing opinion questions the continuing validity or precedential value of the cited case, because it reads a later decision as implicitly undermining the case, or because of intervening circumstances such as a judicial or legislative overruling.",
+  "is": {
+   "text": "Whether *Smith* remains good law after the Supreme Court's decision in *Jones* is doubtful.",
+   "why": "The court casts doubt on whether *Smith* is still valid, without saying it has been overruled."
+  },
+  "not": {
+   "text": "*Smith* was overruled by *Jones*, 550 U.S. 100.",
+   "why": "The opinion states as a fact that a different court overruled *Smith*. That is a treatment by another court.",
+   "instead": "Overruled by · another court"
+  }
+ },
+ "Disapproved by": {
+  "definition": "The citing court expressly or implicitly disapproves of all or part of the cited case, for its reasoning or its result, but does not overrule it. The citing court reaches a holding contrary to the cited case.",
+  "is": {
+   "text": "We reject the reasoning of our sister circuit in *Smith* and hold that notice is required.",
+   "why": "The court reaches the opposite holding. It cannot overrule a sister circuit, so *Smith* is disapproved, not overruled."
+  },
+  "not": {
+   "text": "To the extent *Smith* holds that notice is not required, it is overruled.",
+   "why": "The court has the power to overrule *Smith* and says so expressly.",
+   "instead": "Overruled by"
+  }
+ },
+ "Limited by": {
+  "definition": "The citing court narrows the scope or applicability of the cited case: it declines to increase the case's influence, or declines to accept it as authoritative beyond a narrower set of circumstances.",
+  "is": {
+   "text": "We limit *Smith* to cases in which the defendant was in custody when questioned.",
+   "why": "The court keeps *Smith* but restates its rule so that it covers fewer situations from now on."
+  },
+  "not": {
+   "text": "The defendant in *Smith* was in custody. This defendant was not, so *Smith* does not apply.",
+   "why": "The court points to a factual difference in this one case. It does not narrow the rule of *Smith* itself.",
+   "instead": "Distinguished by"
+  }
+ },
+ "Overruled by": {
+  "definition": "The citing court expressly overrules all or part of the cited case.",
+  "is": {
+   "text": "*Smith* was wrongly decided. It is overruled.",
+   "why": "The court says explicitly that it overrules *Smith*. Overruling only part of *Smith* also counts."
+  },
+  "not": {
+   "text": "*Smith* held that proof of intent is required. We hold today that it is not.",
+   "why": "The holding displaces *Smith*, but the court never says that it overrules it.",
+   "instead": "Abrogated by"
+  }
+ },
+ "Abrogated by": {
+  "definition": "The citing court effectively, but not explicitly, overrules all or part of the cited case.",
+  "is": {
+   "text": "*Smith* held that proof of intent is required. We hold today that it is not.",
+   "why": "The new holding cannot stand alongside *Smith*, so *Smith* is overruled in effect, although the court does not say so."
+  },
+  "not": {
+   "text": "Our holding today is in some tension with *Smith*, whose continuing force we leave for another day.",
+   "why": "The court raises doubt about *Smith* but stops short of displacing it.",
+   "instead": "Questioned by"
+  }
+ },
+ "Affirmed by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and affirms its decision."
+ },
+ "Affirmed in part by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and affirms part of its decision. Pick the treatment for the other part as well, such as “Reversed in part by” or “Vacated in part by”."
+ },
+ "Dismissed by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and ends that appeal on procedural grounds, without addressing the legal merits of the cited case."
+ },
+ "Cert. denied by": {
+  "definition": "The citing opinion or order is the direct appellate review of the cited case and refuses to hear the appeal."
+ },
+ "Modified by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and changes part of its decision, such as the amount of damages or the terms of the judgment, without reversing or vacating it."
+ },
+ "Remanded by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and sends the case back to the lower court for specific action. When the court also reverses or vacates the decision, pick that treatment as well."
+ },
+ "Cert. granted by": {
+  "definition": "The citing opinion or order is the direct appellate review of the cited case and agrees to hear the appeal."
+ },
+ "Reversed in part by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and reverses part of its decision. Pick the treatment for the other part as well, such as “Affirmed in part by” or “Vacated in part by”."
+ },
+ "Vacated in part by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and nullifies part of its decision, making that part legally void. Pick the treatment for the other part as well, such as “Affirmed in part by” or “Reversed in part by”."
+ },
+ "Reversed by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and reverses its decision. When the court also remands, pick “Remanded by” as well."
+ },
+ "Vacated by": {
+  "definition": "The citing opinion is the direct appeal of the cited case and nullifies its decision, making it legally void. When the court also remands, pick “Remanded by” as well."
+ }
+}
