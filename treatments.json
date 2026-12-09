@@ -1,0 +1,22 @@
+[
+  {"label": "Cited by", "group": "Citing Reference", "severity": "Neutral", "recognizable": false},
+  {"label": "Distinguished by", "group": "Citing Reference", "severity": "Caution"},
+  {"label": "Criticized by", "group": "Citing Reference", "severity": "Caution"},
+  {"label": "Declined to follow by", "group": "Citing Reference", "severity": "Caution"},
+  {"label": "Questioned by", "group": "Citing Reference", "severity": "Warning"},
+  {"label": "Disapproved by", "group": "Citing Reference", "severity": "Warning"},
+  {"label": "Limited by", "group": "Citing Reference", "severity": "Warning"},
+  {"label": "Overruled by", "group": "Citing Reference", "severity": "Stop"},
+  {"label": "Abrogated by", "group": "Citing Reference", "severity": "Stop"},
+  {"label": "Affirmed by", "group": "Direct History", "severity": "Neutral"},
+  {"label": "Affirmed in part by", "group": "Direct History", "severity": "Neutral"},
+  {"label": "Dismissed by", "group": "Direct History", "severity": "Neutral"},
+  {"label": "Cert. denied by", "group": "Direct History", "severity": "Neutral"},
+  {"label": "Modified by", "group": "Direct History", "severity": "Caution"},
+  {"label": "Remanded by", "group": "Direct History", "severity": "Caution"},
+  {"label": "Cert. granted by", "group": "Direct History", "severity": "Caution"},
+  {"label": "Reversed in part by", "group": "Direct History", "severity": "Warning"},
+  {"label": "Vacated in part by", "group": "Direct History", "severity": "Warning"},
+  {"label": "Reversed by", "group": "Direct History", "severity": "Stop"},
+  {"label": "Vacated by", "group": "Direct History", "severity": "Stop"}
+]

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<!-- no favicon: stops the browser asking the host for one -->
+<link rel="icon" href="data:,">
+<title>Citator annotator</title>
+<style>
+__STYLE__
+</style>
+</head>
+<body class="is-home">
+
+<header class="site-header">
+  <div class="bar">
+    <h1 class="brand-heading"><button type="button" class="brand" id="brand" title="Back to the welcome page">Citator annotator</button></h1>
+    <span class="package-label app-only" id="packageLabel"></span>
+    <div class="bar-right app-only">
+      <span class="name-field">Annotator <strong id="annotator"></strong></span>
+      <a class="btn-book" id="codebookLink" href="codebook.html" target="_blank" rel="noopener" title="Definitions and examples for every treatment (opens in a new tab)">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.2C8.3 4 6 3.6 3 3.8v11c3-.2 5.3.2 7 1.4 1.7-1.2 4-1.6 7-1.4v-11c-3-.2-5.3.2-7 1.4z"/><path d="M10 5.2v11"/></svg>
+        Code book
+      </a>
+      <button class="btn-outline" id="tipsBtn" type="button">Show tips</button>
+      <button class="btn-outline" id="loadBtn" type="button">Open another package…</button>
+      <span class="save-group" id="saveGroup">
+        <span class="save-status" id="saveStatus" aria-live="polite"></span>
+        <button class="btn-primary" id="exportBtn" type="button">
+          <span id="exportLabel">Save results</span> <span class="count" id="dirtyCount" hidden></span>
+        </button>
+      </span>
+    </div>
+  </div>
+  <div class="subbar app-only">
+    <span id="progressText"></span>
+    <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+    <span class="legend">
+      <span><span class="swatch swatch-todo">to do</span></span>
+      <span><span class="swatch swatch-done">done</span></span>
+      <span><kbd>←</kbd> <kbd>→</kbd> previous / next mention</span>
+      <span><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> previous / next case</span>
+      <span><kbd>t</kbd> go to treatments</span>
+      <span><kbd>n</kbd> write note</span>
+      <span><kbd>Esc</kbd> leave the text box, then close the panel</span>
+    </span>
+  </div>
+</header>
+<input type="file" id="fileInput" webkitdirectory multiple hidden>
+
+<div class="banner banner-warn app-only" id="storageBanner" role="alert" hidden>
+  <div>This browser is blocking site storage, so your answers are not being
+  kept (this happens in a private window). Download your results before you
+  close this tab, or open the site in a normal window.</div>
+</div>
+<div class="banner banner-info" id="noticeBanner" role="status" hidden>
+  <div id="noticeMsg"></div>
+  <button class="linkbtn" id="noticeDismiss" type="button">Dismiss</button>
+</div>
+
+<!-- The welcome page: the same for every annotator. Edit the wording here. -->
+<section class="home" aria-labelledby="homeTitle">
+  <div class="home-text">
+    <p class="small-screen-note" role="note">This site is built for a desktop
+    or laptop computer. It will not work properly on a phone or tablet.</p>
+    <div class="eyebrow">Free Law Project</div>
+    <h2 id="homeTitle">Welcome</h2>
+    <p class="home-lead">This project records how court opinions treat the
+    cases they cite: whether an opinion simply cites a case, distinguishes
+    it, criticizes it, overrules it, and so on. Your answers help check and
+    improve an open source citator that will be integrated into Free Law
+    Project's open source legal research database,
+    <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a>.</p>
+    <h3>What you will do</h3>
+    <ol class="home-steps">
+      <li><strong>Put your package folder somewhere easy to find,</strong>
+      such as your Desktop. If it arrived as a zip file, unzip it first.</li>
+      <li class="if-folder"><strong>Enter your name and open that folder
+      here.</strong> The browser will ask for permission to view and edit the
+      folder; say yes to both.</li>
+      <li class="if-nofolder"><strong>Enter your name and open that folder
+      here.</strong> Your browser doesn't support saving straight into a
+      folder. If you can, switch to Chrome or Edge, where your answers are
+      saved automatically. If you stay in this browser, your answers are kept
+      in the browser only: to share them, click “Download results”,
+      which downloads your whole package with your answers as one zip
+      file.</li>
+      <li><strong>Read each highlighted mention in context</strong> and pick
+      the treatment or treatments that apply. Add a short note when the
+      choice needs explaining. The
+      <a href="codebook.html" target="_blank" rel="noopener">code book</a>
+      defines every treatment, with examples; please read it before you
+      start.</li>
+      <li class="if-folder"><strong>Share your results.</strong> Your
+      answers are saved automatically as you go, into the files of your
+      package folder, in place of the blank ones. To share your results,
+      send the package folder back.</li>
+      <li class="if-nofolder"><strong>Share your results.</strong> Your
+      answers are kept in your browser as you go. To share your results,
+      click “Download results” and send back the zip file it downloads. It
+      holds your whole package with your answers.</li>
+    </ol>
+    <h3>Good to know</h3>
+    <ul class="home-notes">
+      <li class="if-folder">In Chrome and Edge, your answers are saved into
+      the package folder as you go. You can close the page and come back
+      later.</li>
+      <li class="if-nofolder">In this browser, your answers are kept in the
+      browser as you go, not in the folder. “Download results” gives you a zip file
+      of your whole package with your answers in it. You can close the page
+      and come back later in this same browser. Download often, so that
+      your work is not lost.</li>
+      <li>Use a desktop or laptop computer. The site is not built for
+      phones or tablets.</li>
+      <li>Do not rename, move or edit the files inside the folder.</li>
+      <li>Short tips appear the first time you annotate. “Show tips” at the
+      top brings them back at any time.</li>
+    </ul>
+  </div>
+  <div class="home-card card">
+    <h3 id="homeCardTitle">Start here</h3>
+    <p id="homeCardText"></p>
+    <!-- shown instead of the line above once a package is open -->
+    <div class="home-status" id="homeStatus" hidden>
+      <div class="home-pack" id="homePack"></div>
+      <div class="home-folder" id="homeFolder"></div>
+      <div class="progress" aria-hidden="true"><div id="homeBar"></div></div>
+      <div class="home-progress" id="homeProgress"></div>
+      <div class="home-saved" id="homeSaved"></div>
+    </div>
+    <label class="field" for="homeName" id="homeNameLabel">Your name</label>
+    <input type="text" id="homeName" autocomplete="name">
+    <div class="home-name-edit" id="homeNameEdit" hidden>
+      <button type="button" class="btn-primary" id="homeNameSave">Save name</button>
+      <button type="button" class="btn-outline" id="homeNameCancel">Cancel</button>
+    </div>
+    <p class="home-error" id="homeWarn" role="status" hidden></p>
+    <button type="button" class="btn-primary btn-big" id="homeDownload" hidden>Download results</button>
+    <button type="button" class="btn-primary btn-big" id="homeContinue" hidden>Continue annotating</button>
+    <button type="button" class="btn-primary btn-big" id="homeReopen" hidden></button>
+    <button type="button" class="btn-primary btn-big" id="homeOpen">Open your package folder</button>
+    <p class="home-error" id="homeError" role="alert" hidden></p>
+    <p class="home-who" id="homeWho" hidden></p>
+  </div>
+</section>
+
+<main>
+  <section class="card op-card" aria-labelledby="opTitle">
+    <header>
+      <div class="case-head">
+        <div class="eyebrow">Citing opinion<span class="op-type" id="opType" hidden></span></div>
+        <h2 id="opTitle"></h2>
+        <p id="opMeta"></p>
+        <p id="opLink" class="case-link"></p>
+      </div>
+      <div class="case-nav" id="caseNav" hidden>
+        <span class="case-hint" id="caseHint" hidden></span>
+        <span id="caseCount"></span>
+        <button type="button" class="pill-btn pill-btn-quiet" id="casePrev" title="Go back to the previous case in your package">‹ Previous case</button>
+        <button type="button" class="pill-btn" id="caseNext" title="Go on to the next case in your package">Next case ›</button>
+      </div>
+    </header>
+
+    <div class="op-body">
+      <div class="op-main">
+        <div class="scroll opinion" id="opinion"></div>
+
+        <!-- the annotation panel: docked to the bottom edge of the opinion
+             text; the opinion's scroll area ends above it -->
+        <div class="pop" id="pop" role="region" aria-label="Annotate this mention" hidden>
+          <div class="pop-main">
+            <div class="pop-text">
+              <span class="mnum" id="popNum"></span>
+              <span class="pop-name" id="popName"></span>
+              <span class="badge" id="popStatus"></span>
+            </div>
+            <div class="pop-buttons">
+              <span class="pop-count" id="popCount"></span>
+              <button type="button" class="pill-btn pill-btn-quiet" id="prevBtn">‹ <span id="prevLabel">Previous</span></button>
+              <button type="button" class="pill-btn" id="nextBtn"><span id="nextLabel">Next</span> ›</button>
+              <button type="button" class="icon-btn" id="popClose" aria-label="Close">×</button>
+            </div>
+          </div>
+          <div class="pop-body" id="popBody"></div>
+        </div>
+      </div>
+
+      <!-- the cited case sits inside the citing opinion's card, under its
+           header, to show it belongs to this opinion -->
+      <aside class="side" aria-label="Cited case and its mentions">
+        <div class="side-head">
+          <div class="eyebrow">Cited case to annotate</div>
+          <h3 id="mTitle"></h3>
+          <p id="mMeta"></p>
+          <p id="mLink" class="case-link"></p>
+        </div>
+        <div class="scroll" id="sideScroll">
+          <div class="eyebrow" id="mCount"></div>
+          <div id="mentionList" class="mention-list"></div>
+          <div id="rail" hidden>
+            <div class="eyebrow rail-title" id="railTitle"></div>
+            <div id="railList"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- asked before another package replaces one whose answers have not been
+     downloaded (or, after a failed save, not written to the folder) -->
+<dialog class="ask" id="leaveDialog" aria-labelledby="leaveTitle">
+  <h3 id="leaveTitle"></h3>
+  <p id="leaveText"></p>
+  <div class="ask-buttons">
+    <button type="button" class="btn-primary" id="leaveSave"></button>
+    <button type="button" class="btn-outline" id="leaveOpen"></button>
+    <button type="button" class="btn-outline" id="leaveCancel">Cancel</button>
+  </div>
+</dialog>
+
+<!-- one tip at a time, pointing at part of the page; "Show tips" replays -->
+<div class="tip" id="tip" role="status" aria-label="Tip" hidden>
+  <p id="tipText"></p>
+  <div class="tip-foot">
+    <span id="tipCount"></span>
+    <button type="button" class="linkbtn" id="tipRestart">Start over</button>
+    <button type="button" class="linkbtn" id="tipSkip">Hide tips</button>
+    <button type="button" class="btn-primary" id="tipNext">Next tip</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+__SCRIPT__
+</script>
+</body>
+</html>
