@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from playwright.sync_api import Page
 
 import build
 
@@ -21,6 +22,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SITE_FILES = [
     "template.html",
     "app.js",
+    "common.js",
+    "compare_template.html",
+    "compare.js",
     "style.css",
     "codebook_template.html",
     "codebook.json",
@@ -63,9 +67,8 @@ def package(built: Path, tmp_path: Path) -> Path:
 def site_url(
     built: Path, tmp_path_factory: pytest.TempPathFactory
 ) -> Iterator[str]:
-    """The built site, served over HTTP
-    from a /citator-annotator/ subpath. localhost counts as a secure
-    context, which folder saving needs."""
+    """The built site, served over HTTP from a /citator-annotator/
+    subpath, as it is when hosted."""
     www = tmp_path_factory.mktemp("www")
     shutil.copytree(built / "dist", www / "citator-annotator")
     handler = functools.partial(SimpleHTTPRequestHandler, directory=str(www))
@@ -86,3 +89,16 @@ def browser_type_launch_args(
         **browser_type_launch_args,
         **({"channel": channel} if channel else {}),
     }
+
+
+@pytest.fixture
+def errors(page: Page) -> Iterator[list[str]]:
+    """Fail the test if the page logs an error or throws."""
+    seen: list[str] = []
+    page.on("pageerror", lambda err: seen.append(str(err)))
+    page.on(
+        "console",
+        lambda msg: seen.append(msg.text) if msg.type == "error" else None,
+    )
+    yield seen
+    assert seen == []

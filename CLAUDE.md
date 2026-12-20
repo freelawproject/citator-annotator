@@ -8,9 +8,11 @@ Citator annotator is a static, backend-free site. Annotators record how a
 citing court opinion treats a case it cites. `README.md` explains the flow,
 the file format and deployment; read it first.
 
-- `build.py` (standard library only) inlines `style.css` and `app.js` into
-  `template.html` and writes `dist/index.html`, `dist/codebook.html` and
-  `dist/fonts/`. It also builds the packages in `packages/`.
+- `build.py` (standard library only) writes `dist/`: `index.html` (the
+  annotator: `template.html` + `common.js` + `app.js`), `compare.html` (two
+  packages side by side, with adjudication into a third; it never writes
+  to the two: `compare_template.html` + `common.js` + `compare.js`), `codebook.html` and `fonts/`. `style.css` is inlined into
+  each. It also builds the packages in `packages/`.
 - `fetch.py` downloads opinions from the CourtListener API into `source/`.
 - `summarize.py` merges returned packages into a CSV.
 - `shared.py` holds the constants, data shapes and config loading.
@@ -37,10 +39,10 @@ uv run mypy
 - **Asset URLs stay relative.** The site is served from a subpath.
 - **Never insert file content as HTML.** Opinion HTML goes through
   `safeOpinion()`; everything else is set with `textContent`. The opinion
-  allowlists live in `build.py` and are injected into `app.js`.
+  allowlists live in `build.py` and are injected into `common.js`.
 - **Links out:** only "Open on CourtListener" for the citing and cited
   case. Citation links inside the opinion are removed on purpose.
-- **Schema changes:** bump `SCHEMA` in `shared.py` and `app.js` together,
+- **Schema changes:** bump `SCHEMA` in `shared.py` and `common.js` together,
   and `PREFIX` in `app.js` when the browser-stored state changes shape.
 - **Treatments:** `treatments.json` is FLP's canonical list with the five
   combined Direct History labels broken into parts ("Reversed by" plus
@@ -53,9 +55,11 @@ uv run mypy
   returned work or anything with an annotator's name.
 - **Tests use temporary copies only.** Never point a test at the real
   `packages/` or `source/`.
-- **User-facing wording is plain and short.** The welcome page and tips have
-  two variants: browsers that save into a folder, and browsers that do not.
-  Keep the two in step.
+- **User-facing wording is plain and short, and matches what the site
+  does.** The site never writes to a package: in every browser, answers
+  (and adjudication choices) are kept in browser storage and leave by a
+  download button. The welcome pages, tips and notices all say so; keep
+  them in step when behaviour changes.
 - Commits use `type(scope): message`. Pull requests fill in the AI
   Disclosure section.
 

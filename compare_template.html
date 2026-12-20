@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<!-- no favicon: stops the browser asking the host for one -->
+<link rel="icon" href="data:,">
+<title>Compare packages · Citator annotator</title>
+<style>
+__STYLE__
+</style>
+</head>
+<body class="is-home">
+
+<header class="site-header">
+  <div class="bar">
+    <h1 class="brand-heading"><a class="brand" href="index.html#home" title="Back to the annotator’s welcome page">Citator annotator</a></h1>
+    <span class="package-label home-only">Compare packages</span>
+    <div class="bar-right">
+      <a class="btn-book" href="codebook.html" target="_blank" rel="noopener" title="Definitions and examples for every treatment (opens in a new tab)">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.2C8.3 4 6 3.6 3 3.8v11c3-.2 5.3.2 7 1.4 1.7-1.2 4-1.6 7-1.4v-11c-3-.2-5.3.2-7 1.4z"/><path d="M10 5.2v11"/></svg>
+        Code book
+      </a>
+      <button class="btn-compare app-only" id="againBtn" type="button">Compare other packages…</button>
+      <button class="btn-outline app-only" id="tipsBtn" type="button">Show tips</button>
+      <span class="save-group app-only">
+        <label class="name-field" for="adjName">Adjudicator</label>
+        <input type="text" id="adjName" class="adj-name" autocomplete="name" placeholder="Your name">
+        <button class="btn-primary" id="finalBtn" type="button" title="Download a third package holding the final answers">Download adjudicated package</button>
+      </span>
+    </div>
+  </div>
+  <!-- the figures: a row of tiles, with a panel of detail that opens over
+       the page -->
+  <div class="cmp-stats app-only">
+    <div class="cmp-tiles" id="tiles"></div>
+    <button class="btn-outline" id="statsBtn" type="button" aria-expanded="false" aria-controls="statsMore"><span id="statsLabel">Show details</span> <kbd>s</kbd></button>
+    <span class="package-label" id="packageLabel"></span>
+    <div class="cmp-more" id="statsMore" role="region" aria-label="The comparison in detail" hidden>
+      <p class="cmp-more-lead" id="statsLead"></p>
+      <div class="cmp-more-grid">
+        <div>
+          <h3>How they differ</h3>
+          <table class="cb-table cmp-table" id="kindTable"></table>
+          <p class="cmp-more-note" id="kindNote"></p>
+        </div>
+        <div>
+          <h3>By annotator</h3>
+          <table class="cb-table cmp-table" id="whoTable"></table>
+        </div>
+        <div>
+          <h3>By case</h3>
+          <table class="cb-table cmp-table" id="caseTable"></table>
+          <p class="cmp-more-note">Click a case to open it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="subbar app-only">
+    <span class="legend">
+      <span><kbd>←</kbd> <kbd>→</kbd> previous / next mention</span>
+      <span><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> previous / next case</span>
+      <span><kbd>d</kbd> next difference</span>
+      <span><kbd>Shift</kbd> + <kbd>d</kbd> previous difference</span>
+      <span><kbd>1</kbd> <kbd>2</kbd> use the first / second annotator's answer</span>
+      <span><kbd>0</kbd> enter my own answer</span>
+    </span>
+  </div>
+</header>
+
+<div class="banner banner-warn app-only" id="storageBanner" role="alert" hidden>
+  <div>This browser is blocking site storage, so your choices are not being
+  kept (this happens in a private window). Download the adjudicated package
+  before you close this tab, or open the site in a normal window.</div>
+</div>
+<div class="banner banner-info app-only" id="noticeBanner" role="status" hidden>
+  <div id="noticeMsg"></div>
+  <button class="linkbtn" id="noticeDismiss" type="button">Dismiss</button>
+</div>
+
+<!-- The start page: choose the two packages. Edit the wording here. -->
+<section class="cmp-home" aria-labelledby="cmpTitle">
+  <div class="cmp-intro">
+    <div class="eyebrow">Free Law Project</div>
+    <h2 id="cmpTitle">Compare two packages</h2>
+    <p class="home-lead">This page is for adjudicating: settling the
+    differences between two annotators who answered the same package. It
+    shows their answers to every mention side by side, marks where they
+    differ, and records the final answer you choose.</p>
+    <h3>What you will do</h3>
+    <ol class="home-steps">
+      <li><strong>Choose the two packages below:</strong> two copies of the
+      same package, each answered by a different annotator. Each is the zip
+      file that “Download results” gives.</li>
+      <li><strong>Go through the differences.</strong> A dark outline marks
+      each one. Click the answer you agree with. If neither is right, click
+      “Enter my own” and give your own answer. Where the two annotators agree,
+      their answer is kept and there is nothing to do.</li>
+      <li><strong>Download the adjudicated package.</strong> Enter your name
+      at the top and click “Download adjudicated package”. It is a third
+      copy of the package, holding the final answers. A mention with a
+      difference still open is left blank in it.</li>
+    </ol>
+    <p class="cmp-safe">Your choices are kept in this browser as you go,
+    with a copy of the two packages, so you can close the page and come
+    back later in the same browser. “Forget these packages” removes the
+    copy. Short tips appear the first time you compare; “Show tips” at the
+    top brings them back.</p>
+  </div>
+  <div class="cmp-slots">
+    <div class="card cmp-slot" id="slot0">
+      <div class="eyebrow">First package</div>
+      <div class="home-status" data-role="status" hidden>
+        <div class="home-pack" data-role="who"></div>
+        <div class="home-folder" data-role="what"></div>
+        <div class="home-progress" data-role="done"></div>
+        <div class="home-saved" data-role="saved"></div>
+      </div>
+      <p data-role="hint">The zip file one annotator downloaded.</p>
+      <button type="button" class="btn-primary btn-big" data-role="zip">Choose a zip file</button>
+      <p class="home-error" data-role="error" role="alert" hidden></p>
+      <input type="file" data-role="zipInput" accept=".zip,application/zip" hidden>
+    </div>
+    <div class="card cmp-slot" id="slot1">
+      <div class="eyebrow">Second package</div>
+      <div class="home-status" data-role="status" hidden>
+        <div class="home-pack" data-role="who"></div>
+        <div class="home-folder" data-role="what"></div>
+        <div class="home-progress" data-role="done"></div>
+        <div class="home-saved" data-role="saved"></div>
+      </div>
+      <p data-role="hint">The same package, downloaded by the other
+      annotator.</p>
+      <button type="button" class="btn-primary btn-big" data-role="zip">Choose a zip file</button>
+      <p class="home-error" data-role="error" role="alert" hidden></p>
+      <input type="file" data-role="zipInput" accept=".zip,application/zip" hidden>
+    </div>
+  </div>
+  <div class="cmp-go">
+    <button type="button" class="btn-primary btn-big" id="compareBtn" disabled>Compare</button>
+    <button type="button" class="linkbtn" id="forgetBtn" hidden>Forget these packages</button>
+    <p class="home-error" id="compareWarn" role="status" hidden></p>
+    <p class="home-error" id="compareError" role="alert" hidden></p>
+  </div>
+</section>
+
+<main>
+  <section class="card op-card" aria-labelledby="opTitle">
+    <header>
+      <div class="case-head">
+        <div class="eyebrow">Citing opinion<span class="op-type" id="opType" hidden></span></div>
+        <h2 id="opTitle"></h2>
+        <p id="opMeta"></p>
+        <p id="opLink" class="case-link"></p>
+      </div>
+      <div class="case-nav" id="caseNav" hidden>
+        <span id="caseCount"></span>
+        <button type="button" class="pill-btn pill-btn-quiet" id="casePrev">‹ Previous case</button>
+        <button type="button" class="pill-btn pill-btn-quiet" id="caseNext">Next case ›</button>
+      </div>
+    </header>
+
+    <div class="op-body">
+      <div class="op-main">
+        <div class="scroll opinion" id="opinion"></div>
+
+        <!-- the two answers to the selected mention, side by side: docked
+             to the bottom edge of the opinion text -->
+        <div class="pop" id="pop" role="region" aria-label="The two answers to this mention" hidden>
+          <div class="pop-main">
+            <div class="pop-text">
+              <span class="mnum" id="popNum"></span>
+              <span class="pop-name" id="popName"></span>
+              <span class="badge" id="popStatus"></span>
+              <span class="pop-why" id="popWhy"></span>
+            </div>
+            <div class="pop-buttons">
+              <span class="pop-count" id="popCount"></span>
+              <button type="button" class="pill-btn pill-btn-quiet" id="prevBtn">‹ <span id="prevLabel">Previous</span></button>
+              <button type="button" class="pill-btn pill-btn-quiet" id="nextBtn"><span id="nextLabel">Next</span> ›</button>
+              <button type="button" class="pill-btn" id="diffBtn">Next difference ›</button>
+            </div>
+          </div>
+          <div class="pop-body" id="popBody"></div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Cited case and its mentions">
+        <div class="side-head">
+          <div class="eyebrow">Cited case</div>
+          <h3 id="mTitle"></h3>
+          <p id="mMeta"></p>
+          <p id="mLink" class="case-link"></p>
+        </div>
+        <div class="scroll" id="sideScroll">
+          <div class="eyebrow" id="mCount"></div>
+          <!-- what the colours mean, here and in the opinion -->
+          <div class="cmp-key">
+            <span class="swatch swatch-done">same</span>
+            <span class="swatch swatch-todo">different</span>
+            <span class="swatch swatch-none">not answered</span>
+            <span class="swatch swatch-decided">✓ adjudicated</span>
+          </div>
+          <div id="mentionList" class="mention-list"></div>
+          <div id="rail" hidden>
+            <div class="eyebrow rail-title" id="railTitle"></div>
+            <div id="railList"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- one tip at a time, pointing at part of the page; "Show tips" replays -->
+<div class="tip" id="tip" role="status" aria-label="Tip" hidden>
+  <p id="tipText"></p>
+  <div class="tip-foot">
+    <span id="tipCount"></span>
+    <button type="button" class="linkbtn" id="tipRestart">Start over</button>
+    <button type="button" class="linkbtn" id="tipSkip">Hide tips</button>
+    <button type="button" class="btn-primary" id="tipNext">Next tip</button>
+  </div>
+</div>
+
+<script>
+__SCRIPT__
+</script>
+</body>
+</html>
