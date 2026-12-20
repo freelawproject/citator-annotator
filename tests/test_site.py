@@ -1,63 +1,19 @@
-"""The built site, driven in a real browser.
+"""The annotator page of the built site, driven in a real browser.
 
-Chromium cannot be handed a real folder by a test (the folder chooser is a
-system dialog), so folder saving is exercised with a folder in the
-browser's private file system, which has the same interface. The
-no-folder path uses the real file chooser with a real folder on disk.
+A package is a zip file: each test zips its own copy of the built package
+and hands it to the page's file chooser.
 """
 
 import json
 import re
 import zipfile
-from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
-import pytest
 from playwright.sync_api import Page, expect
 
 FIRST = "725046-436234.json"
 SECOND = "725046-535689.json"
-
-OPEN_FOLDER = """async ([name, files]) => {
-  const root = await navigator.storage.getDirectory();
-  try { await root.removeEntry(name, { recursive: true }); } catch {}
-  const dir = await root.getDirectoryHandle(name, { create: true });
-  for (const [file, text] of Object.entries(files)) {
-    const out = await (await dir.getFileHandle(file, { create: true })).createWritable();
-    await out.write(text);
-    await out.close();
-  }
-  document.getElementById("homeName").value = "Test Annotator";
-  return useFolder(dir);
-}"""
-READ_FILE = """async ([name, file]) => {
-  const root = await navigator.storage.getDirectory();
-  const dir = await root.getDirectoryHandle(name);
-  return (await (await dir.getFileHandle(file)).getFile()).text();
-}"""
-
-
-REOPEN_FOLDER = """async (name) => {
-  const root = await navigator.storage.getDirectory();
-  document.getElementById("homeName").value = "Test Annotator";
-  return useFolder(await root.getDirectoryHandle(name));
-}"""
-BLOCK_SAVING = """() => {
-  folder = { name: folder.name, queryPermission: async () => "denied" };
-}"""
-
-
-@pytest.fixture
-def errors(page: Page) -> Iterator[list[str]]:
-    """Fail the test if the page logs an error or throws."""
-    seen: list[str] = []
-    page.on("pageerror", lambda err: seen.append(str(err)))
-    page.on(
-        "console",
-        lambda msg: seen.append(msg.text) if msg.type == "error" else None,
-    )
-    yield seen
-    assert seen == []
 
 
 def start(page: Page, site_url: str) -> None:
@@ -65,25 +21,34 @@ def start(page: Page, site_url: str) -> None:
     page.evaluate("ready")
 
 
-def open_in_folder(page: Page, package: Path) -> None:
-    files = {p.name: p.read_text("utf-8") for p in package.glob("*.json")}
-    assert page.evaluate(OPEN_FOLDER, ["test-pack", files]) is True
-    page.locator("#tipSkip").click()
+def zipped(package: Path) -> Path:
+    """The package folder as the zip file an annotator is sent."""
+    archive = package.parent / f"{package.name}.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
+        for path in sorted(package.iterdir()):
+            out.write(path, f"{package.name}/{path.name}")
+    return archive
 
 
 def open_by_choosing(page: Page, package: Path) -> None:
-    page.fill("#homeName", "Test Annotator")
     with page.expect_file_chooser() as chooser:
         page.click("#homeOpen")
-    chooser.value.set_files(str(package))
+    chooser.value.set_files(str(zipped(package)))
     expect(page.locator("#tip")).to_be_visible()
     page.locator("#tipSkip").click()
+    page.fill("#annotatorName", "Test Annotator")
 
 
-def saved_file(page: Page, name: str) -> dict[str, object]:
-    text = page.evaluate(READ_FILE, ["test-pack", name])
-    loaded: dict[str, object] = json.loads(text)
-    return loaded
+def downloaded(page: Page) -> dict[str, Any]:
+    """Click "Download results"; return the case files of the zip."""
+    with page.expect_download() as download:
+        page.click("#exportBtn")
+    assert download.value.suggested_filename == "test-pack.zip"
+    with zipfile.ZipFile(download.value.path()) as archive:
+        return {
+            name.removeprefix("test-pack/"): json.loads(archive.read(name))
+            for name in archive.namelist()
+        }
 
 
 def option(page: Page, label: str) -> None:
@@ -92,25 +57,18 @@ def option(page: Page, label: str) -> None:
     ).click()
 
 
-def no_folder_saving(page: Page) -> None:
-    """Make the browser behave like Firefox or Safari."""
-    page.add_init_script("window.showDirectoryPicker = undefined")
-
-
 def test_welcome_page_and_code_book(
     page: Page, site_url: str, errors: list[str]
 ) -> None:
     start(page, site_url)
     expect(page.locator("#homeTitle")).to_have_text("Welcome")
     expect(page.locator("main")).to_be_hidden()
-    expect(page.locator("#codebookLink")).to_be_hidden()
+    expect(page.locator("#codebookLink")).to_be_visible()
     assert page.evaluate("document.fonts.check('14px Inter')")
     assert "desktop or laptop" in page.locator(".home-notes").inner_text()
 
-    page.click("#homeOpen")
-    expect(page.locator("#homeError")).to_have_text(
-        "Please enter your name first."
-    )
+    # the welcome page asks for nothing but the package
+    expect(page.locator(".home-card input")).to_have_count(0)
 
     page.goto(site_url + "codebook.html")
     expect(page.locator(".cb-card")).to_have_count(20)
@@ -131,38 +89,6 @@ def test_welcome_page_and_code_book(
     assert broken == 0
 
 
-def test_an_answer_that_missed_the_folder_comes_back(
-    page: Page, site_url: str, package: Path, errors: list[str]
-) -> None:
-    start(page, site_url)
-    open_in_folder(page, package)
-    page.evaluate(BLOCK_SAVING)
-    option(page, "Distinguished by")
-    expect(page.locator("#noticeMsg")).to_contain_text("were not saved")
-    assert saved_file(page, FIRST)["records"] == []
-
-    # the tab is closed and the folder opened again
-    start(page, site_url)
-    assert page.evaluate(REOPEN_FOLDER, "test-pack") is True
-    expect(page.locator("#noticeMsg")).to_contain_text(
-        "1 answer from your last visit had not reached your folder"
-    )
-    expect(page.locator("#progressText")).to_have_text("1 of 11 mentions done")
-    expect(page.locator("#saveStatus")).to_contain_text("Last saved")
-    records = saved_file(page, FIRST)["records"]
-    assert isinstance(records, list)
-    assert records[0]["treatments"] == [
-        {"label": "Distinguished by", "class": "applied"}
-    ]
-
-    # once in the folder, the answer is not treated as missing again
-    start(page, site_url)
-    assert page.evaluate(REOPEN_FOLDER, "test-pack") is True
-    expect(page.locator("#noticeMsg")).to_contain_text(
-        "Welcome back. 1 answered"
-    )
-
-
 def test_a_combined_opinion_asks_which_part_a_mention_is_in(
     page: Page, site_url: str, package: Path, errors: list[str]
 ) -> None:
@@ -172,28 +98,27 @@ def test_a_combined_opinion_asks_which_part_a_mention_is_in(
         case["case"]["citing"]["opinion_part"] = None
         path.write_text(json.dumps(case), "utf-8")
     start(page, site_url)
-    open_in_folder(page, package)
+    open_by_choosing(page, package)
     expect(page.locator("#opType")).to_have_text("Combined opinion")
     expect(page.locator("#opinionPart")).to_have_value("majority")
 
     page.select_option("#opinionPart", "dissent")
     option(page, "Distinguished by")
-    expect(page.locator("#saveStatus")).to_contain_text("Last saved")
-    records = saved_file(page, FIRST)["records"]
-    assert isinstance(records, list)
+    records = downloaded(page)[FIRST]["records"]
     assert records[0]["opinion_part"] == "dissent"
     assert records[1]["opinion_part"] == "majority"
     assert "Dissent · Distinguished by" in page.locator("main").inner_text()
 
 
-def test_folder_saving(
+def test_annotating_and_downloading(
     page: Page, site_url: str, package: Path, errors: list[str]
 ) -> None:
     start(page, site_url)
-    open_in_folder(page, package)
+    open_by_choosing(page, package)
     expect(page.locator("#progressText")).to_have_text("0 of 11 mentions done")
-    expect(page.locator("#saveStatus")).to_have_text("Nothing saved yet")
-    expect(page.locator("#annotator")).to_have_text("Test Annotator")
+    expect(page.locator("#exportLabel")).to_have_text("Download results")
+    expect(page.locator("#saveStatus")).to_have_text("")
+    expect(page.locator("#annotatorName")).to_have_value("Test Annotator")
     expect(page.locator("#opType")).to_have_text("Lead opinion")
     expect(page.locator("#opinionPart")).to_have_count(0)
 
@@ -205,18 +130,9 @@ def test_folder_saving(
     another.click()
     expect(another).to_have_attribute("aria-pressed", "true")
     expect(page.locator('.court-opt[data-court="Cited by"]')).to_have_count(0)
-    expect(page.locator("#saveStatus")).to_contain_text("Last saved")
-
-    first = saved_file(page, FIRST)
-    assert first["annotator"] == "Test Annotator" and first["built_at"]
-    records = first["records"]
-    assert isinstance(records, list) and len(records) == 7
-    assert records[0]["treatments"] == [
-        {"label": "Distinguished by", "class": "applied"},
-        {"label": "Overruled by", "class": "recognized"},
-    ]
-    assert records[0]["opinion_part"] == "majority"
-    assert saved_file(page, SECOND)["saved_at"] is None
+    expect(page.locator("#saveStatus")).to_have_text(
+        "1 answer not yet downloaded"
+    )
 
     # a mention retagged to another case takes no treatment
     page.keyboard.press("ArrowRight")
@@ -234,50 +150,57 @@ def test_folder_saving(
     )
     option(page, "Cited by")
     expect(page.locator("#progressText")).to_have_text("3 of 11 mentions done")
-    expect(page.locator("#dirtyCount")).to_be_hidden()
-    second = saved_file(page, SECOND)["records"]
-    assert (
-        isinstance(second, list)
-        and second[0]["treatments"][0]["label"] == "Cited by"
-    )
-    retagged = saved_file(page, FIRST)["records"]
-    assert (
-        isinstance(retagged, list) and retagged[1]["resolved_cited_id"] is None
-    )
+    expect(page.locator("#dirtyCount")).to_have_text("3")
 
-    # a changed name is written into every answered file
-    page.click("#brand")
-    page.click("#homeNameChange")
-    page.fill("#homeName", "New Name")
-    page.click("#homeNameSave")
-    page.click("#homeContinue")
-    expect(page.locator("#annotator")).to_have_text("New Name")
+    files = downloaded(page)
+    first = files[FIRST]
+    assert first["annotator"] == "Test Annotator" and first["built_at"]
+    assert len(first["records"]) == 7
+    assert first["records"][0]["treatments"] == [
+        {"label": "Distinguished by", "class": "applied"},
+        {"label": "Overruled by", "class": "recognized"},
+    ]
+    assert first["records"][0]["opinion_part"] == "majority"
+    assert first["records"][1]["resolved_cited_id"] is None
+    assert files[SECOND]["records"][0]["treatments"][0]["label"] == "Cited by"
     expect(page.locator("#dirtyCount")).to_be_hidden()
-    assert saved_file(page, FIRST)["annotator"] == "New Name"
-    assert saved_file(page, SECOND)["annotator"] == "New Name"
+    expect(page.locator("#saveStatus")).to_contain_text("Downloaded")
 
-    # a return visit comes straight back to the folder and its answers
+    # a changed name has to be downloaded again
+    page.fill("#annotatorName", "New Name")
+    expect(page.locator("#dirtyCount")).to_have_text("3")
+    files = downloaded(page)
+    assert files[FIRST]["annotator"] == "New Name"
+    assert files[SECOND]["annotator"] == "New Name"
+
+    # a return visit comes straight back to the package and its answers
     page.reload()
     page.evaluate("ready")
     expect(page.locator("#progressText")).to_have_text("3 of 11 mentions done")
     expect(page.locator("#caseCount")).to_have_text("Case 2 of 2")
-    expect(page.locator("#annotator")).to_have_text("New Name")
+    expect(page.locator("#annotatorName")).to_have_value("New Name")
 
 
 def test_download_mode(
     page: Page, site_url: str, package: Path, errors: list[str]
 ) -> None:
-    no_folder_saving(page)
     start(page, site_url)
-    assert "doesn't support saving" in page.locator(".home-steps").inner_text()
+    assert "Download results" in page.locator(".home-steps").inner_text()
     open_by_choosing(page, package)
-    expect(page.locator("#noticeMsg")).to_contain_text("kept in the browser")
+    expect(page.locator("#noticeMsg")).to_contain_text("kept in this browser")
     expect(page.locator("#exportLabel")).to_have_text("Download results")
 
     option(page, "Limited by")
     expect(page.locator("#saveStatus")).to_have_text(
         "1 answer not yet downloaded"
     )
+
+    # results carry a name, so a download waits for one
+    page.fill("#annotatorName", "")
+    page.click("#exportBtn")
+    expect(page.locator("#noticeMsg")).to_contain_text("enter your name")
+    expect(page.locator("#annotatorName")).to_be_focused()
+    page.fill("#annotatorName", "Test Annotator")
 
     # opening another package first asks about the answer not yet downloaded
     page.click("#loadBtn")
@@ -307,13 +230,83 @@ def test_download_mode(
     page.evaluate("ready")
     expect(page.locator("#progressText")).to_have_text("1 of 11 mentions done")
     expect(page.locator(".mention-item").first).to_contain_text("Limited by")
-    expect(page.locator("#popCount")).to_contain_text("Mention 2 of 7")
+    # ... on the mention that was open
+    expect(page.locator("#popCount")).to_contain_text("Mention 1 of 7")
+
+
+def test_a_file_that_is_not_a_package_says_so(
+    page: Page, site_url: str, tmp_path: Path, errors: list[str]
+) -> None:
+    start(page, site_url)
+    broken = tmp_path / "broken.zip"
+    broken.write_bytes(b"not a zip file at all")
+    page.set_input_files("#zipInput", str(broken))
+    expect(page.locator("#homeError")).to_contain_text("could not be read")
+    other = tmp_path / "other.zip"
+    with zipfile.ZipFile(other, "w") as out:
+        out.writestr("notes.json", "{}")
+    page.set_input_files("#zipInput", str(other))
+    expect(page.locator("#homeError")).to_contain_text(
+        "None of the files in that zip are case files"
+    )
+    expect(page.locator("main")).to_be_hidden()
+
+
+def test_a_reload_stays_on_the_page_that_was_showing(
+    page: Page, site_url: str, package: Path, errors: list[str]
+) -> None:
+    start(page, site_url)
+    open_by_choosing(page, package)
+    # the browser's Back button returns to the welcome page, not off the site
+    page.go_back()
+    expect(page.locator("#homeTitle")).to_be_visible()
+    expect(page.locator("#noticeBanner")).to_be_hidden()
+    page.go_forward()
+    expect(page.locator("main")).to_be_visible()
+    page.locator(".mention-item").nth(2).click()
+    # in the package: a reload comes back into it, on the same mention
+    page.reload()
+    page.evaluate("ready")
+    expect(page.locator("main")).to_be_visible()
+    expect(page.locator("#popCount")).to_contain_text("Mention 3 of 7")
+    # on the welcome page: a reload stays there, with the package at hand
+    page.click("#brand")
+    page.reload()
+    page.evaluate("ready")
+    expect(page.locator("#homeTitle")).to_be_visible()
+    expect(page.locator("main")).to_be_hidden()
+    page.click("#homeContinue")
+    expect(page.locator("main")).to_be_visible()
+    page.reload()
+    page.evaluate("ready")
+    expect(page.locator("main")).to_be_visible()
+
+
+def test_two_tabs_share_their_answers(
+    page: Page, site_url: str, package: Path, errors: list[str]
+) -> None:
+    start(page, site_url)
+    open_by_choosing(page, package)
+    other = page.context.new_page()
+    start(other, site_url)
+    expect(other.locator("main")).to_be_visible()
+    # an answer given in one tab shows in the other, and the other way round
+    option(page, "Limited by")
+    expect(other.locator("#progressText")).to_have_text(
+        "1 of 11 mentions done"
+    )
+    other.locator(".mention-item").nth(1).click()
+    option(other, "Cited by")
+    expect(page.locator("#progressText")).to_have_text("2 of 11 mentions done")
+    # so neither tab's download is missing the other's answer
+    records = downloaded(page)[FIRST]["records"]
+    assert [bool(r["updated_at"]) for r in records[:3]] == [True, True, False]
+    other.close()
 
 
 def test_opinion_has_no_links_out(
     page: Page, site_url: str, package: Path, errors: list[str]
 ) -> None:
-    no_folder_saving(page)
     start(page, site_url)
     open_by_choosing(page, package)
     hrefs = page.evaluate(
@@ -347,7 +340,6 @@ def test_a_hostile_case_file_cannot_run_script(
     thrown: list[str] = []
     page.on("pageerror", lambda err: thrown.append(str(err)))
 
-    no_folder_saving(page)
     start(page, site_url)
     open_by_choosing(page, package)
     expect(page.locator("#opTitle")).to_have_text(
@@ -368,12 +360,10 @@ def test_a_hostile_case_file_cannot_run_script(
 def test_tips_and_keyboard(
     page: Page, site_url: str, package: Path, errors: list[str]
 ) -> None:
-    no_folder_saving(page)
     start(page, site_url)
-    page.fill("#homeName", "Test Annotator")
     with page.expect_file_chooser() as chooser:
         page.click("#homeOpen")
-    chooser.value.set_files(str(package))
+    chooser.value.set_files(str(zipped(package)))
 
     expect(page.locator("#tipCount")).to_have_text("Tip 1 of 13")
     page.click("#tipNext")

@@ -1,7 +1,7 @@
 """Build the Citator annotator site and the packages.
 
 The site (dist/) is the same for every annotator and holds no cases:
-index.html, codebook.html and fonts/. Host it on any static host.
+index.html, compare.html, codebook.html and fonts/. Host it on any static host.
 
 A package (packages/<package_id>/) is one annotator's work: one blank file
 per case, named <citing opinion id>-<cited id>.json. Packages are built only
@@ -55,7 +55,7 @@ def words(text: str) -> list[str]:
     return text.split()
 
 
-# What survives of an opinion's HTML. app.js gets the same lists (they
+# What survives of an opinion's HTML. common.js gets the same lists (they
 # are injected at build time), so the page and the build cannot disagree.
 ALLOWED_TAGS = words(
     "opinion author p em i b strong u span a blockquote div sup sub br hr "
@@ -506,12 +506,14 @@ def codebook_page(root: Path, treatments: list[Treatment], style: str) -> str:
     return finish_page(page, style, "codebook_template.html")
 
 
-def build_site(root: Path) -> None:
-    """Write dist/: the annotator page, the code book and the fonts."""
-    treatments = load_treatments(root / "treatments.json")
-    style = (root / "style.css").read_text("utf-8")
-    page = (root / "template.html").read_text("utf-8")
-    page = page.replace("__SCRIPT__", (root / "app.js").read_text("utf-8"))
+def app_page(root: Path, style: str, template: str, script: str) -> str:
+    """A page that shows cases: its template, with common.js and its own
+    script inlined and the opinion allowlists filled in."""
+    page = (root / template).read_text("utf-8")
+    code = "\n".join(
+        (root / name).read_text("utf-8") for name in ("common.js", script)
+    )
+    page = page.replace("__SCRIPT__", code)
     for placeholder, values in (
         ("__SAFE_TAGS__", ALLOWED_TAGS),
         ("__DROP_TAGS__", REMOVED_TAGS),
@@ -519,20 +521,33 @@ def build_site(root: Path) -> None:
         ("__SAFE_CLASSES__", ALLOWED_CLASSES),
     ):
         page = page.replace(placeholder, json.dumps(values))
-    page = finish_page(page, style, "template.html")
-    codebook = codebook_page(root, treatments, style)
+    return finish_page(page, style, template)
+
+
+def build_site(root: Path) -> None:
+    """Write dist/: the annotator page, the compare page, the code book
+    and the fonts."""
+    treatments = load_treatments(root / "treatments.json")
+    style = (root / "style.css").read_text("utf-8")
+    pages = {
+        "index.html": app_page(root, style, "template.html", "app.js"),
+        "compare.html": app_page(
+            root, style, "compare_template.html", "compare.js"
+        ),
+        "codebook.html": codebook_page(root, treatments, style),
+    }
 
     dist = root / "dist"
     if dist.exists():
         shutil.rmtree(dist)
     dist.mkdir()
-    (dist / "index.html").write_text(page, "utf-8")
-    (dist / "codebook.html").write_text(codebook, "utf-8")
+    for name, page in pages.items():
+        (dist / name).write_text(page, "utf-8")
     shutil.copytree(root / "fonts", dist / "fonts")
-    print(
-        f"site: {dist} (index.html {len(page) // 1024} KB, "
-        f"codebook.html {len(codebook) // 1024} KB)"
+    sizes = ", ".join(
+        f"{name} {len(page) // 1024} KB" for name, page in pages.items()
     )
+    print(f"site: {dist} ({sizes})")
 
 
 # ------------------------------------------------------------ the packages

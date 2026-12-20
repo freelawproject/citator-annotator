@@ -35,7 +35,7 @@ OPINION_PARTS = {
     "040dissent": "dissent",
 }
 
-# The case-file format. Bump it here and in app.js (SCHEMA) together.
+# The case-file format. Bump it here and in common.js (SCHEMA) together.
 SCHEMA = "flp-citator-annotation/4"
 
 PACKAGE_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")

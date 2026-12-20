@@ -156,8 +156,9 @@ def test_site_only_needs_no_cases(project: Path) -> None:
     (project / "packages.json").unlink()
     assert build.main(["--site-only"], root=project) == 0
     page = (project / "dist" / "index.html").read_text("utf-8")
+    compare = (project / "dist" / "compare.html").read_text("utf-8")
     codebook = (project / "dist" / "codebook.html").read_text("utf-8")
-    for text in (page, codebook):
+    for text in (page, compare, codebook):
         assert "__" not in text.replace("__proto__", "")
         assert 'url("/' not in text and "http://" not in text
         assert (
